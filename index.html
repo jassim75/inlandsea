@@ -45,12 +45,18 @@ document.getElementById('code').textContent = g || '------';
 if (!g) { // no invite code: the app's home page (also the App Store marketing link)
   document.getElementById('what').innerHTML = 'Group trips made easy: see your group on a live map, talk with one button, send an SOS.<br><span class="ar" dir="rtl">رحلات المجموعات أسهل: شوف مجموعتك على خريطة مباشرة، تكلم بزر واحد، وأرسل SOS.</span>';
   document.getElementById('code').style.display = 'none'; openEl.style.display = 'none'; }
-openEl.href = isAndroid ? 'intent://join?g=' + g + '#Intent;scheme=inlandsea;end' : 'inlandsea://join?g=' + g;
+// 0.6.23: Wainkum opens the invite page by itself (App Links / Universal Links). This page is the fallback: the button
+// hands the code to the app; on Android without the app, Chrome comes back here with noauto=1 (no loop) = download buttons.
+var noAuto = /[?&]noauto=1/.test(location.search);
+var back = location.origin + location.pathname + '?g=' + g + '&noauto=1';
+openEl.href = isAndroid
+  ? 'intent://join?g=' + g + '#Intent;scheme=inlandsea;package=qa.inlandsea.camp;S.browser_fallback_url=' + encodeURIComponent(back) + ';end'
+  : 'inlandsea://join?g=' + g;
 var ios = document.getElementById('ios');
 ios.href = IOS;
 if (isAndroid) ios.style.display = 'none';
 if (isApple) document.getElementById('android').style.display = 'none';
 // Android: try the app once by itself (the button works too)
-if (g && isAndroid) setTimeout(function () { location.href = openEl.href; }, 400);
+if (g && isAndroid && !noAuto) setTimeout(function () { location.href = openEl.href; }, 400);
 </script>
 </body></html>
