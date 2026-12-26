@@ -26,7 +26,8 @@ small{display:block;color:#93a8b4;margin-top:14px;line-height:1.4}
   <a class="btn go" id="open" href="#">Open in Wainkum &nbsp;|&nbsp; <span class="ar" dir="rtl">افتح في Wainkum</span></a>
   <div id="get">
     <small>No Wainkum app yet? Get it, then tap this link again (or type the code above).<br><span class="ar" dir="rtl">ما عندك تطبيق Wainkum؟ حمّله ثم اضغط الرابط مرة ثانية أو اكتب الرمز.</span></small>
-    <a class="btn grey" id="android" href="Wainkum.apk" download="Wainkum.apk">Download Wainkum for Android &nbsp;|&nbsp; <span class="ar" dir="rtl">تحميل Wainkum للأندرويد</span></a>
+    <a class="btn grey" id="android" href="https://play.google.com/store/apps/details?id=qa.inlandsea.camp">Get Wainkum on Google Play &nbsp;|&nbsp; <span class="ar" dir="rtl">حمّل Wainkum من Google Play</span></a>
+    <small id="apk"><a href="Wainkum.apk" download="Wainkum.apk" style="color:#93a8b4">No Google Play? Download the Android file (APK) &nbsp;|&nbsp; <span class="ar" dir="rtl">ما عندك Google Play؟ حمّل ملف الأندرويد</span></a></small>
     <a class="btn grey" id="ios" href="https://apps.apple.com/qa/app/wainkum/id6834355382" target="_blank" rel="noopener">Download on the App Store &nbsp;|&nbsp; <span class="ar" dir="rtl">حمّله من App Store</span></a>
   </div>
   <small>Your location is shared only with your own group, and only while sharing is on.<br><span class="ar" dir="rtl">موقعك يظهر لمجموعتك فقط، وفقط وقت المشاركة.</span></small>
@@ -55,7 +56,18 @@ openEl.href = isAndroid
 var ios = document.getElementById('ios');
 ios.href = IOS;
 if (isAndroid) ios.style.display = 'none';
-if (isApple) document.getElementById('android').style.display = 'none';
+if (isApple) { document.getElementById('android').style.display = 'none'; document.getElementById('apk').style.display = 'none'; }
+// 0.6.24: a phone WITHOUT Wainkum keeps the group code through the install - Google Play gets it as the install
+// referrer (the app reads it on its first open), and every download button copies the invite link, which the
+// fresh app finds on its first open (Android + iPhone). So the new user lands straight in the group.
+var andEl = document.getElementById('android');
+if (g) andEl.href = 'https://play.google.com/store/apps/details?id=qa.inlandsea.camp&referrer=' + encodeURIComponent('g=' + g);
+function copyInvite() {
+  if (!g) return;
+  var link = location.origin + location.pathname + '?g=' + g;
+  try { if (navigator.clipboard) navigator.clipboard.writeText(link); } catch (e) {}
+}
+[andEl, ios, document.querySelector('#apk a')].forEach(function (a) { if (a) a.addEventListener('click', copyInvite); });
 // Android: try the app once by itself (the button works too)
 if (g && isAndroid && !noAuto) setTimeout(function () { location.href = openEl.href; }, 400);
 </script>
